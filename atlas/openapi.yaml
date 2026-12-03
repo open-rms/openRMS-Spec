@@ -146,13 +146,15 @@ paths:
         - { name: ServiceCodes, in: query, schema: { type: array, items: { type: string }, default: [PUBLIC] }, style: form, explode: true, description: "Repeat or comma-separate. A channel listed under several codes appears once per requested code. Unlisted codes are served only when named; such requests are rate-limited per IP and sent with Cache-Control: private, no-store." }
         - { name: key, in: query, schema: { type: string }, description: Accepted and ignored, for drop-in compatibility }
         - { name: source, in: query, schema: { type: string, enum: [openrms, winlink] }, description: openRMS extension }
-        - { name: extensions, in: query, schema: { type: boolean }, description: "openRMS extension: add an `OpenRMS` object to gateways and channels with the real modem" }
+        - { name: extensions, in: query, schema: { type: boolean }, description: "openRMS extension: add `OpenRMS` objects to gateways (listing) and channels (real modem and variant). See winlink-compat.md" }
       responses:
         "200": { description: Feed, content: { application/json: { schema: { $ref: "#/components/schemas/WinlinkStatus" } } } }
         "429": { $ref: "#/components/responses/TooManyCodeLookups" }
     post:
       tags: [Compat]
       summary: Same as GET, parameters form-encoded (what Pat sends)
+      parameters:
+        - { name: extensions, in: query, schema: { type: boolean }, description: "As on GET; may also be a form field" }
       requestBody:
         content:
           application/x-www-form-urlencoded:
@@ -163,6 +165,8 @@ paths:
                 HistoryHours: { type: integer }
                 ServiceCodes: { type: array, items: { type: string } }
                 key: { type: string }
+                source: { type: string, enum: [openrms, winlink] }
+                extensions: { type: boolean }
       responses:
         "200": { description: Feed, content: { application/json: { schema: { $ref: "#/components/schemas/WinlinkStatus" } } } }
         "429": { $ref: "#/components/responses/TooManyCodeLookups" }
@@ -771,4 +775,20 @@ components:
                     RadioRange: { type: string }
                     Antenna: { type: string }
                     ServiceCode: { type: string }
+                    OpenRMS:
+                      type: object
+                      description: Only with extensions=1
+                      properties:
+                        modem: { $ref: "#/components/schemas/ModemId" }
+                        variant: { type: [string, "null"] }
+                        modemVersion: { type: [string, "null"] }
+              OpenRMS:
+                type: object
+                description: Only with extensions=1
+                properties:
+                  id: { type: string }
+                  source: { type: string, enum: [openrms, winlink] }
+                  status: { type: string }
+                  ownerVerified: { type: boolean }
+                  url: { type: string }
         ResponseStatus: { type: object }

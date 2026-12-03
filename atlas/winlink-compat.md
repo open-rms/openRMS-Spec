@@ -27,7 +27,30 @@ list reads ours unchanged.
 Same as Winlink: `Mode` (AnyAll, Packet, Pactor, RobustPacket, AllHf),
 `HistoryHours` (default 48), `ServiceCodes` (repeat or comma-separated; default
 `PUBLIC`), `key` (accepted, ignored). openRMS extensions: `source=openrms|winlink`,
-`extensions=1` (adds an `OpenRMS` object with the real modem).
+`extensions=1` (adds `OpenRMS` objects, below). On `POST`, `extensions=1` may be in the query
+string or the form body, so a client with only a configurable URL can ask for it.
+
+## `OpenRMS` extension (`extensions=1`)
+
+| On | Fields |
+|---|---|
+| gateway | `id`, `source` (`openrms` or `winlink`), `status`, `ownerVerified`, `url` (API record; absent if the server has no public URL) |
+| channel | `modem` (id from `modes.md`), `variant` (string or null), `modemVersion` (string or null) |
+
+`SupportedModes` says how to dial a channel; `OpenRMS.modem` and `variant` say what it really
+is. A client that reads them should prefer them. For modems dialed as VARA HF, the variant
+maps to the host command like this:
+
+| modem | variant | command |
+|---|---|---|
+| `mercury`, `xara`, `vara-hf` | 500, 2300, 2750 | `BW500`, `BW2300`, `BW2750` |
+| `data2g` | 500 | `BW500` |
+| `data2g` | 1200 | `BW1200` (Data2G only; the feed shows plain `VARA`) |
+| `data2g` | 2400 | `BW2300` (no cap) |
+
+A null variant means unstated: go by `SupportedModes`. XARA's `FM NARROW` and `FM WIDE` have no
+`BW` command. Send `BW1200` only to a Data2G modem, and don't connect if the modem refuses a
+bandwidth: it would keep its previous one, which may be wider.
 
 ## What reads this today (checked 2026-11-25)
 

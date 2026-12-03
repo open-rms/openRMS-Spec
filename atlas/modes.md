@@ -15,7 +15,7 @@ optional variant (bandwidth or speed label).
 | `ardop` | ARDOP | 200, 500, 1000, 2000, 2000 FM | yes |
 | `vara-hf` | VARA HF | 500, 2300, 2750 | yes |
 | `vara-fm` | VARA FM | NARROW, WIDE | yes |
-| `mercury` | Mercury | — | as VARA + service code `MERCURY` |
+| `mercury` | Mercury | 500, 2300, 2750 (bandwidth, Hz) | as VARA + service code `MERCURY` |
 | `xara` | XARA | 500, 2300, 2750, FM NARROW, FM WIDE | as VARA + service code `XARA` |
 | `data2g` | Data2G | 500, 1200, 2400 (bandwidth cap, Hz) | as VARA + service code `DATA2G` |
 | `modem73` | modem73 | — | no |
@@ -64,7 +64,7 @@ unknown string gets no connect URL, and an **empty** string crashes Pat.
 | Modem | SupportedModes | Mode | ServiceCode |
 |---|---|---|---|
 | Winlink-native | Winlink's own string (`VARA 2750`, `ARDOP 2000`…) | Winlink's code | channel's |
-| Mercury | `VARA` | 9001 | forced to `MERCURY` |
+| Mercury | `VARA 500`, `VARA 2750`, else `VARA` (by variant) | 9001 | forced to `MERCURY` |
 | XARA | `VARA`, `VARA 500`, `VARA 2750`, `VARA FM`, `VARA FM WIDE` (by variant) | 9006 | forced to `XARA` |
 | Data2G | `VARA 500` for the 500 Hz cap, else `VARA` | 9002 | forced to `DATA2G` |
 | modem73, ION HF, FreeDATA | — not in the feed (no client can dial it yet) | | |
